@@ -32,6 +32,3 @@ The dataset consists of audio recordings of cars and trams.
 - Scikit-learn
 - Matplotlib
 
-## Authors
-
-[Your names]
