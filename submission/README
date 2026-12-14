@@ -1,0 +1,56 @@
+# Car vs. Tram Audio Classification
+
+COMP.SGN.120 - Introduction to Audio Processing
+
+Authors:
+- Elena Barrio Maceira
+- Miika Kimpanpää
+
+## Project description
+
+This project uses a trained Support Vector Machine (SVM)
+to classify car and tram audio recordings using 16 acoustic
+features: RMS, zero-crossing rate, spectral centroid and
+13 MFCCs.
+
+## Installation
+
+Install the required Python libraries:
+
+    python -m pip install -r requirements.txt
+
+## Running the classifier
+
+Run the following command:
+
+    python project_Barrio_Maceira_Kimpanpaa.py
+
+The script loads the trained classification pipeline,
+extracts the acoustic features from the two provided
+WAV recordings and predicts their vehicle classes.
+
+## Test recordings
+
+Both recordings were selected from the original test set
+and were not used during model training.
+
+- test_car.wav: originally Auto 15.wav
+- test_tram.wav: originally Tram2.wav
+
+## Expected results
+
+- test_car.wav: car
+- test_tram.wav: tram
+- Correct predictions: 2/2
+
+## Trained model
+
+The svm_model.joblib file contains the fitted
+StandardScaler and the SVM classifier with a linear
+kernel and C = 0.1.
+
+The model was trained using 35 recordings and evaluated
+using a separate test set of 9 recordings.
+
+The complete training dataset is not required to run
+the provided script.

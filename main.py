@@ -1,4 +1,3 @@
-
 """
 Main script for car vs. tram audio classification.
 
@@ -8,15 +7,16 @@ This script:
 3. Compares different SVM configurations.
 4. Trains the final SVM model.
 5. Evaluates the model on the test dataset.
-6. Saves the confusion matrix.
+6. Saves the trained model.
+7. Selects two test recordings for submission.
+8. Saves the confusion matrix.
 """
 
 from pathlib import Path
 
-import numpy as np
-import soundfile as sf
-from scipy import signal
-from scipy.fftpack import fft
+import joblib
+import pandas as pd
+import shutil
 
 from src.train import (
     load_features,
@@ -41,8 +41,6 @@ def main():
     # 1. LOAD FEATURES
     # --------------------------------------------------
 
-    # Temporary test data. Replace with features.csv
-    # when the real extracted features are available.
     csv_path = Path("data/processed/features.csv")
 
     print("\n1. Loading audio features...")
@@ -101,10 +99,52 @@ def main():
     )
 
     # --------------------------------------------------
-    # 6. SAVE CONFUSION MATRIX
+    # 6. SAVE TRAINED MODEL
     # --------------------------------------------------
 
-    print("\n6. Generating confusion matrix...")
+    print("\n6. Saving trained classification pipeline...")
+
+    submission_dir = Path("submission")
+    submission_dir.mkdir(parents=True, exist_ok=True)
+
+    model_path = submission_dir / "svm_model.joblib"
+
+    joblib.dump(final_model, model_path)
+
+    print(f"Trained model saved to: {model_path}")
+
+    # --------------------------------------------------
+    # 7. SELECT TEST RECORDINGS FOR SUBMISSION
+    # --------------------------------------------------
+
+    print("\n7. Selecting test recordings for submission...")
+
+    metadata = pd.read_csv(csv_path)
+
+    for label in ["car", "tram"]:
+
+        # Select one recording from the original test set
+        test_index = y_test[y_test == label].index[0]
+
+        filename = metadata.loc[test_index, "filename"]
+
+        # Locate the original audio recording
+        source_path = Path("data/raw") / label / filename
+
+        # Destination in the submission folder
+        destination_path = submission_dir / f"test_{label}.wav"
+
+        # Copy the recording without modifying it
+        shutil.copy2(source_path, destination_path)
+
+        print(f"Selected {label} recording: {filename}")
+        print(f"Saved to: {destination_path}")
+
+    # --------------------------------------------------
+    # 8. SAVE CONFUSION MATRIX
+    # --------------------------------------------------
+
+    print("\n8. Generating confusion matrix...")
 
     plot_confusion_matrix(
         final_model,
@@ -114,7 +154,7 @@ def main():
     )
 
     # --------------------------------------------------
-    # 7. FINAL SUMMARY
+    # 9. FINAL SUMMARY
     # --------------------------------------------------
 
     print("\n===================================")
@@ -127,6 +167,9 @@ def main():
 
     print("\nConfusion matrix saved to:")
     print("results/figures/confusion_matrix.png")
+
+    print("\nSubmission files saved to:")
+    print(submission_dir)
 
     print("\nClassification completed!")
 
